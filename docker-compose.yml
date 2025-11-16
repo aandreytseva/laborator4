@@ -1,0 +1,58 @@
+version: "3.8"
+
+services:
+
+  apache2:
+    build: ./files/apache2
+    container_name: apache2_lab4
+    ports:
+      - "8000:80"
+    volumes:
+      - ./www:/var/www/html
+    depends_on:
+      - php
+    networks:
+      - labnet
+
+  php:
+    build: ./files/php
+    container_name: php_lab4
+    volumes:
+      - ./www:/var/www/html
+    networks:
+      - labnet
+
+  mariadb:
+    build: ./files/mariadb
+    container_name: mariadb_lab4
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wpuser
+      MYSQL_PASSWORD: wppassword
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    networks:
+      - labnet
+
+  wp:
+    build: ./files/wp
+    container_name: wp_lab4
+    depends_on:
+      - mariadb
+    ports:
+      - "8080:80"
+    networks:
+      - labnet
+
+  supervisor:
+    build: ./files/supervisor
+    container_name: supervisor_lab4
+    networks:
+      - labnet
+
+volumes:
+  mariadb_data:
+
+networks:
+  labnet:
